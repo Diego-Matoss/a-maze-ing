@@ -1,4 +1,4 @@
-"""Parser for the A-maze-ing configuration file"""
+"""Parser for the A-maze-ing configuration file."""
 
 from dataclasses import dataclass
 
@@ -204,7 +204,7 @@ def parse_bool(key: str, value: str) -> bool:
         The value as a boolean.
 
     Raises:
-        ConfigError: If the value is not a recognised boolean.
+        ConfigError: If the value is not True or False.
     """
     if value.upper() == "TRUE":
         return True
@@ -212,3 +212,31 @@ def parse_bool(key: str, value: str) -> bool:
         return False
 
     raise ConfigError(f"{key} must be True or False, got '{value}'")
+
+
+def build_config(raw: dict[str, str]) -> Config:
+    """Convert raw config values into a typed Config.
+
+    Args:
+        raw: Mapping already checked by check_keys.
+
+    Returns:
+        A Config with every value converted to its type.
+
+    Raises:
+        ConfigError: If a value cannot be converted.
+    """
+    seed_text = raw.get("SEED")
+    seed: int | None = None
+    if seed_text is not None:
+        seed = parse_int("SEED", seed_text)
+
+    return Config(
+        width=parse_int("WIDTH", raw["WIDTH"]),
+        height=parse_int("HEIGHT", raw["HEIGHT"]),
+        entry=parse_coordinates("ENTRY", raw["ENTRY"]),
+        exit=parse_coordinates("EXIT", raw["EXIT"]),
+        output_file=raw["OUTPUT_FILE"],
+        perfect=parse_bool("PERFECT", raw["PERFECT"]),
+        seed=seed
+    )
