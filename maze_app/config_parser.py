@@ -191,3 +191,24 @@ def parse_coordinates(key: str, value: str) -> tuple[int, int]:
     y = parse_int(key, y_text)
 
     return (x, y)
+
+
+def parse_bool(key: str, value: str) -> bool:
+    """Convert a 'True'/'False' config value to a boolean, ignoring case.
+
+    Args:
+        key: Name of the config key, used in error messages.
+        value: Raw string value.
+
+    Returns:
+        The value as a boolean.
+
+    Raises:
+        ConfigError: If the value is not a recognised boolean.
+    """
+    if value.upper() == "TRUE":
+        return True
+    elif value.upper() == "FALSE":
+        return False
+
+    raise ConfigError(f"{key} must be True or False, got '{value}'")
