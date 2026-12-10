@@ -137,7 +137,57 @@ def check_keys(raw: dict[str, str]) -> None:
     raw_set = set(raw)
     missing_keys = sorted(MANDATORY_KEYS - raw_set)
     unknown_keys = sorted(raw_set - (MANDATORY_KEYS | OPTIONAL_KEYS))
+
     if unknown_keys:
         raise ConfigError(f"Unknown keys: {', '.join(unknown_keys)}")
     if missing_keys:
         raise ConfigError(f"Missing keys: {', '.join(missing_keys)}")
+
+
+def parse_int(key: str, value: str) -> int:
+    """Convert a config value to an integer.
+
+    Args:
+        key: Name of the config key, used in error messages.
+        value: Raw string value.
+
+    Returns:
+        The value as an integer.
+
+    Raises:
+        ConfigError: If the value is not a valid integer.
+    """
+    try:
+        number = int(value)
+    except ValueError as e:
+        raise ConfigError(f"{key} must be an integer, got '{value}'") from e
+
+    return number
+
+
+def parse_coordinates(key: str, value: str) -> tuple[int, int]:
+    """Convert an 'x,y' config value to a coordinate tuple.
+
+    Args:
+        key: Name of the config key, used in error messages.
+        value: Raw string value, such as '0,0'.
+
+    Returns:
+        The coordinates as (x, y).
+
+    Raises:
+        ConfigError: If the value is not two integers separated
+            by a comma.
+    """
+    parts = value.split(",")
+
+    if len(parts) != 2:
+        raise ConfigError(f"{key} must be two integers separated by a comma, "
+                          f"got '{value}'")
+
+    x_text, y_text = parts
+
+    x = parse_int(key, x_text)
+    y = parse_int(key, y_text)
+
+    return (x, y)
