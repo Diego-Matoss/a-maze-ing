@@ -3,6 +3,20 @@
 from dataclasses import dataclass
 
 
+MANDATORY_KEYS: frozenset[str] = frozenset({
+    "WIDTH",
+    "HEIGHT",
+    "ENTRY",
+    "EXIT",
+    "OUTPUT_FILE",
+    "PERFECT"
+})
+
+OPTIONAL_KEYS: frozenset[str] = frozenset({
+    "SEED"
+})
+
+
 class ConfigError(Exception):
     """Raised when the configuration file is missing or invalid."""
 
@@ -108,3 +122,22 @@ def parse_key_values(lines: list[str]) -> dict[str, str]:
         clean_dict[key] = value
 
     return clean_dict
+
+
+def check_keys(raw: dict[str, str]) -> None:
+    """Check that all required keys are present and none is unknown.
+
+    Args:
+        raw: Mapping as returned by parse_key_values.
+
+    Raises:
+        ConfigError: If a required key is missing or an unknown key
+            is present.
+    """
+    raw_set = set(raw)
+    missing_keys = sorted(MANDATORY_KEYS - raw_set)
+    unknown_keys = sorted(raw_set - (MANDATORY_KEYS | OPTIONAL_KEYS))
+    if unknown_keys:
+        raise ConfigError(f"Unknown keys: {', '.join(unknown_keys)}")
+    if missing_keys:
+        raise ConfigError(f"Missing keys: {', '.join(missing_keys)}")
