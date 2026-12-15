@@ -283,3 +283,29 @@ def validate_config(config: Config) -> None:
     if config.exit == config.entry:
         raise ConfigError("ENTRY and EXIT must be different, "
                           f"both are {config.entry}")
+
+
+def parse_config(path: str) -> Config:
+    """Read, parse and validate a maze configuration file.
+
+    This is the entry point of the module: it runs every parsing
+    step in order and returns a ready-to-use Config.
+
+    Args:
+        path: Path to the configuration file.
+
+    Returns:
+        The validated configuration.
+
+    Raises:
+        ConfigError: If the file cannot be read or any value
+            is missing or invalid.
+    """
+    lines = read_config_lines(path)
+    clean_lines = clean_config_lines(lines)
+    raw = parse_key_values(clean_lines)
+    check_keys(raw)
+    config = build_config(raw)
+    validate_config(config)
+
+    return config

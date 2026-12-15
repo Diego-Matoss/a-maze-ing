@@ -1,4 +1,25 @@
-width=30
-   height=20  
-altura=
-# hola como estas
+# A-Maze-ing default configuration
+#
+# Format: one KEY=VALUE per line.
+# Lines starting with # and blank lines are ignored.
+# Spaces around '=' are allowed and keys are case-insensitive.
+
+# Maze size, in cells (positive integers)
+WIDTH=20
+HEIGHT=15
+
+# Entry and exit cells as x,y
+# x goes from 0 to WIDTH-1, y from 0 to HEIGHT-1 (y=0 is the top row)
+ENTRY=0,0
+EXIT=19,14
+
+# File where the maze is written in hexadecimal format
+OUTPUT_FILE=maze.txt
+
+# True: perfect maze (exactly one path between entry and exit)
+# False: Pac-Man board (loops, open corners and centre)
+PERFECT=False
+
+# Optional: random seed, so the same seed always gives the same maze.
+# Remove this line to get a different maze on every run.
+SEED=42
