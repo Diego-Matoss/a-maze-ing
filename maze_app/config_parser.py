@@ -240,3 +240,46 @@ def build_config(raw: dict[str, str]) -> Config:
         perfect=parse_bool("PERFECT", raw["PERFECT"]),
         seed=seed
     )
+
+
+def check_in_bounds(
+    name: str, cell: tuple[int, int], width: int, height: int
+) -> None:
+    """Check that a cell lies inside the maze.
+
+    Args:
+        name: Config key of the cell, used in error messages.
+        cell: Cell as (x, y).
+        width: Maze width.
+        height: Maze height.
+
+    Raises:
+        ConfigError: If the cell is outside the maze.
+    """
+    x, y = cell
+    if not 0 <= x < width or not 0 <= y < height:
+        raise ConfigError(f"{name} {cell} is outside the maze: "
+                          f"x must be 0-{width - 1}, y must be 0-{height - 1}")
+
+
+def validate_config(config: Config) -> None:
+    """Check that the converted config values make sense for a maze.
+
+    Args:
+        config: Config as returned by build_config.
+
+    Raises:
+        ConfigError: If the size is not positive, the entry or exit
+            is outside the maze, or entry and exit are the same cell.
+    """
+    if config.width <= 0:
+        raise ConfigError(f"WIDTH must be positive, got {config.width}")
+    if config.height <= 0:
+        raise ConfigError(f"HEIGHT must be positive, got {config.height}")
+
+    check_in_bounds("ENTRY", config.entry, config.width, config.height)
+    check_in_bounds("EXIT", config.exit, config.width, config.height)
+
+    if config.exit == config.entry:
+        raise ConfigError("ENTRY and EXIT must be different, "
+                          f"both are {config.entry}")
