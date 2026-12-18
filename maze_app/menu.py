@@ -1,16 +1,7 @@
-# El menú debe de contar con al menos estas 4 opciones:
-# 1. Re-generate a new maze
-# 2. Show / Hide the shortnest path
-# 3. Rotate the wall colours
-# 4. Quit
-# cebezera = "=== A-Maze-ing ==="
-# Bottom = "Choice? (1-4): _"
-
-# para el 2. probar color un reset anssi a set de tuplas del path
-# ya dibujado para no regenerar uno nuevo.
+"""Interactive CLI menu for displaying and controlling the A-Maze-ing grid."""
 
 from maze_app.renderer import render_grid
-#from mazegen.generator import MazeGenerator
+
 try:
     from mazegen.generator import MazeGenerator
 except ImportError:
@@ -26,6 +17,7 @@ except ImportError:
             perfect: bool,
             seed: int | None = None,
         ) -> None:
+            """Store fallback maze configuration and initialize state."""
             self.width = width
             self.height = height
             self.entry = entry
@@ -33,24 +25,28 @@ except ImportError:
             self.perfect = perfect
             self.seed = seed
             self.grid: list[list[int]] = []
-            self.path: list[tuple[int, int]] = []
+            self.path: str = ""
             self.pattern_cells: set[tuple[int, int]] = set()
 
         def generate(self) -> None:
+            """Generate a placeholder closed grid and sample path string."""
             # 15 = N(1) + E(2) + S(4) + W(8) closed walls
-            self.grid = [[15 for _ in range(self.width)] for _ in range(self.height)]
-            self.path = [
-                (x, self.entry[1])
-                for x in range(self.entry[0], min(self.exit[0] + 1, self.width))
+            self.grid = [
+                [15 for _ in range(self.width)]
+                for _ in range(self.height)
             ]
+            steps = max(0, min(self.exit[0], self.width - 1) - self.entry[0])
+            self.path = "E" * steps
             self.pattern_cells = set()
 
 
 def get_user_choice() -> str:
+    """Read and sanitize the user's menu selection."""
     return input("Choice? (1-4): ").strip()
 
 
 def print_menu() -> None:
+    """Print the interactive CLI menu options."""
     print("=== A-Maze-ing ===")
     print("1. Re-generate a new maze")
     print("2. Show / Hide the shortest path")
@@ -66,11 +62,28 @@ def run_menu(
     perfect: bool,
     seed: int | None = None,
 ) -> None:
+    """Run the interactive maze display and control loop.
+
+    Args:
+        width: Maze width in cells.
+        height: Maze height in cells.
+        entry: Entry coordinates as (x, y).
+        exit_pos: Exit coordinates as (x, y).
+        perfect: Whether the generated maze should be perfect.
+        seed: Optional initial random seed.
+    """
     current_seed = seed
     show_path = True
     color_index = 0
 
-    gen = MazeGenerator(width, height, entry, exit_pos, perfect, current_seed)
+    gen = MazeGenerator(
+        width,
+        height,
+        entry,
+        exit_pos,
+        perfect,
+        current_seed,
+    )
     gen.generate()
 
     while True:
@@ -116,4 +129,3 @@ if __name__ == "__main__":
         perfect=True,
         seed=42,
     )
-
