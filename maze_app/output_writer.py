@@ -21,12 +21,22 @@ def write_maze(maze: MazeLike, output_path: str) -> None:
 
     Raises:
         OSError: If the file cannot be opened or written.
+        ValueError: If the maze grid is empty or has wall bits outside 0..15.
     """
-    with open(output_path, "w", encoding="utf-8") as f:
-        for row in maze.grid:
-            line = "".join(f"{cell:x}" for cell in row)
-            f.write(line + "\n")
+    if not maze.grid or not maze.grid[0]:
+        raise ValueError("Maze grid must not be empty.")
 
+    lines: list[str] = []
+    for row in maze.grid:
+        encoded_cells: list[str] = []
+        for cell in row:
+            if not 0 <= cell <= 15:
+                raise ValueError(f"Wall bitmask out of range 0..15: {cell}")
+            encoded_cells.append(f"{cell:x}")
+        lines.append("".join(encoded_cells) + "\n")
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.writelines(lines)
         f.write("\n")
         f.write(f"{maze.entry[0]},{maze.entry[1]}\n")
         f.write(f"{maze.exit[0]},{maze.exit[1]}\n")
