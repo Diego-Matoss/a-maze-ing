@@ -115,8 +115,8 @@ def _vertex_char(grid: list[list[int]], vx: int, vy: int) -> str:
         ):
             mask |= 4
 
-    # Left segment: horizontal wall above (vx - 1, vy) 
-	# or below (vx - 1, vy - 1)
+    # Left segment: horizontal wall above (vx - 1, vy)
+    # or below (vx - 1, vy - 1)
     if vx > 0:
         if (vy > 0 and grid[vy - 1][vx - 1] & SOUTH) or (
             vy < height and grid[vy][vx - 1] & NORTH
