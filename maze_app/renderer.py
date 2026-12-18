@@ -115,7 +115,8 @@ def _vertex_char(grid: list[list[int]], vx: int, vy: int) -> str:
         ):
             mask |= 4
 
-    # Left segment: horizontal wall above (vx - 1, vy) or below (vx - 1, vy - 1)
+    # Left segment: horizontal wall above (vx - 1, vy) 
+	# or below (vx - 1, vy - 1)
     if vx > 0:
         if (vy > 0 and grid[vy - 1][vx - 1] & SOUTH) or (
             vy < height and grid[vy][vx - 1] & NORTH
@@ -219,7 +220,11 @@ if __name__ == "__main__":
                 walls |= WEST
             if y == 1 and x < width - 1 and (x + 1, y) not in demo_pattern:
                 walls &= ~EAST
-            if x == width - 2 and y < height - 1 and (x, y + 1) not in demo_pattern:
+            if (
+                x == width - 2
+                and y < height - 1
+                and (x, y + 1) not in demo_pattern
+            ):
                 walls &= ~SOUTH
             demo_grid[y][x] = walls
 
